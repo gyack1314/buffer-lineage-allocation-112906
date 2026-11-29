@@ -1,0 +1,104 @@
+{
+  "inlets": [
+    {
+      "id": "red",
+      "amount": 6,
+      "purity": 1
+    },
+    {
+      "id": "clear",
+      "amount": 4,
+      "purity": 0
+    }
+  ],
+  "orders": {
+    "A": {
+      "size": 6,
+      "minRed": "2/3"
+    },
+    "B": {
+      "size": 4,
+      "minRed": "3/4"
+    }
+  },
+  "mixed": {
+    "span": [
+      3,
+      6
+    ],
+    "status": "unknown"
+  },
+  "outA": [
+    4,
+    6
+  ],
+  "events": [
+    [
+      "accept",
+      "A"
+    ],
+    [
+      "out",
+      "A",
+      [
+        4,
+        6
+      ]
+    ],
+    [
+      "accept",
+      "B"
+    ],
+    [
+      "received",
+      "A",
+      5
+    ],
+    [
+      "mixReport",
+      true,
+      [
+        3,
+        6
+      ]
+    ],
+    [
+      "recheck",
+      "B"
+    ]
+  ],
+  "control": {
+    "separatePool": {
+      "id": "X",
+      "red": 3,
+      "clear": 0
+    },
+    "fullHomogeneous": {
+      "report": [
+        "mixReport",
+        true,
+        [
+          3,
+          6
+        ]
+      ],
+      "confirmedSameBatch": true
+    }
+  },
+  "outlets": {
+    "A": {
+      "span": [
+        3,
+        4
+      ],
+      "route": "left"
+    },
+    "B": {
+      "span": [
+        5,
+        6
+      ],
+      "route": "right"
+    }
+  }
+}
