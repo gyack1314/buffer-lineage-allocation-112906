@@ -6,7 +6,17 @@
   "engines": {
     "node": "22.x"
   },
+  "bin": {
+    "water-drill": "./drill.mjs"
+  },
   "scripts": {
-    "test": "node --test"
-  }
+    "test": "node --test",
+    "inspect": "node inspect-inputs.mjs",
+    "analyze": "node drill.mjs analyze inputs/case.json",
+    "demo": "node drill.mjs simulate inputs/case.json",
+    "disconnect": "node drill.mjs simulate scenarios/disconnect.json",
+    "new-pool": "node drill.mjs analyze scenarios/new-pool.json",
+    "serve": "node drill.mjs serve --port 8787"
+  },
+  "license": "MIT"
 }

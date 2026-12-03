@@ -1,0 +1,48 @@
+{
+  "name": "new-pool-new-orders-intake",
+  "description": "接入新池 Y（红 4/清 1）与新订单 G；主池两批订单经历范围计量、实收短收与补来混合读数。Y 是独立守恒域，G 只从 Y 分配。",
+  "pools": [
+    {
+      "id": "main",
+      "sources": [
+        { "id": "red", "amount": 5, "purity": 1, "deviceId": "fb-red", "route": "red-line" },
+        { "id": "clear", "amount": 5, "purity": 0, "deviceId": "fb-clear", "route": "clear-line" }
+      ]
+    },
+    {
+      "id": "Y",
+      "sources": [
+        { "id": "red", "amount": 4, "purity": 1, "deviceId": "fb-y-red", "route": "y-red-line" },
+        { "id": "clear", "amount": 1, "purity": 0, "deviceId": "fb-y-clear", "route": "y-clear-line" }
+      ]
+    }
+  ],
+  "orders": [
+    { "id": "E", "poolId": "main", "size": 6, "minRed": "2/3", "acceptPolicy": "strict" },
+    { "id": "F", "poolId": "main", "size": 5, "minRed": "3/5", "acceptPolicy": "min-proven", "acceptProvenMinimum": true },
+    { "id": "G", "poolId": "Y", "size": 5, "minRed": "4/5", "acceptPolicy": "strict" }
+  ],
+  "mixed": { "span": [1, 4], "status": "unknown" },
+  "outlets": {
+    "E": { "span": [1, 2], "route": "left", "deviceId": "fb-E" },
+    "F": { "span": [3, 4], "route": "right", "deviceId": "fb-F" },
+    "G": { "span": [5, 6], "route": "y-left", "deviceId": "fb-G" }
+  },
+  "reports": [
+    { "deviceId": "fb-red", "kind": "inlet", "poolId": "main", "at": 0, "cumulative": [5, 5], "route": "red-line" },
+    { "deviceId": "fb-clear", "kind": "inlet", "poolId": "main", "at": 0, "cumulative": [5, 5], "route": "clear-line" },
+    { "deviceId": "fb-y-red", "kind": "inlet", "poolId": "Y", "at": 0, "cumulative": [4, 4], "route": "y-red-line" },
+    { "deviceId": "fb-y-clear", "kind": "inlet", "poolId": "Y", "at": 0, "cumulative": [1, 1], "route": "y-clear-line" },
+    { "deviceId": "fb-E", "kind": "outlet", "poolId": "main", "orderId": "E", "at": 1, "route": "left", "amount": [5, 6], "sample": { "span": [1, 2] } },
+    { "deviceId": "fb-F", "kind": "outlet", "poolId": "main", "orderId": "F", "at": 3, "route": "right", "delta": [5, 5], "sample": { "span": [3, 4] } },
+    { "deviceId": "fb-G", "kind": "outlet", "poolId": "Y", "orderId": "G", "at": 5, "route": "y-left", "delta": [5, 5], "sample": { "span": [5, 6] } }
+  ],
+  "events": [
+    ["accept", "E"],
+    ["accept", "F"],
+    ["accept", "G"],
+    ["received", "E", 5],
+    ["received", "G", 5],
+    ["recheck", "F"]
+  ]
+}

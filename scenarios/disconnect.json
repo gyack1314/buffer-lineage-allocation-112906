@@ -1,0 +1,64 @@
+{
+  "name": "disconnect-half-readings-reserve",
+  "description": "设备断连导致 C 订单流量盒一段读数少一半：C 实收 10，正常段报 4，断连段实际 6 只报 3；差额 3 作为已实收但来源未落实的预留份额，不分配给任何订单或红/清来源。",
+  "poolId": "main",
+  "inlets": [
+    { "id": "red", "amount": 8, "purity": 1, "deviceId": "fb-in-red", "route": "red-line" },
+    { "id": "clear", "amount": 6, "purity": 0, "deviceId": "fb-in-clear", "route": "clear-line" }
+  ],
+  "orders": {
+    "C": { "size": 10, "minRed": "3/5", "acceptPolicy": "strict" },
+    "D": { "size": 4, "minRed": "1/2", "acceptPolicy": "strict" }
+  },
+  "mixed": { "span": [1, 4], "status": "unknown" },
+  "outlets": {
+    "C": { "span": [1, 2], "route": "left", "deviceId": "fb-out-C" },
+    "D": { "span": [3, 4], "route": "right", "deviceId": "fb-out-D" }
+  },
+  "events": [
+    ["accept", "C"],
+    ["accept", "D"],
+    ["received", "C", 10],
+    ["received", "D", 4],
+    ["mixReport", true, [1, 4]]
+  ],
+  "deviceScript": [
+    {
+      "deviceId": "fb-in-red",
+      "kind": "inlet",
+      "poolId": "main",
+      "route": "red-line",
+      "ticks": [{ "at": 0, "delta": 8 }]
+    },
+    {
+      "deviceId": "fb-in-clear",
+      "kind": "inlet",
+      "poolId": "main",
+      "route": "clear-line",
+      "ticks": [{ "at": 0, "delta": 6 }]
+    },
+    {
+      "deviceId": "fb-out-C",
+      "kind": "outlet",
+      "poolId": "main",
+      "orderId": "C",
+      "route": "left",
+      "ticks": [
+        { "at": 1, "delta": 4, "sampleSpan": [1, 2] },
+        {
+          "at": 2,
+          "sampleSpan": [2, 3],
+          "gap": { "segment": [2, 3], "factor": "1/2", "actualDelta": 6 }
+        }
+      ]
+    },
+    {
+      "deviceId": "fb-out-D",
+      "kind": "outlet",
+      "poolId": "main",
+      "orderId": "D",
+      "route": "right",
+      "ticks": [{ "at": 3, "delta": 4, "sampleSpan": [3, 4] }]
+    }
+  ]
+}
